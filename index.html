@@ -4,58 +4,31 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>비닐 단가 계산기</title>
-
-  <!-- PWA -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f172a">
-
   <style>
     :root{
-      --bg:#0b1220;
-      --card:#111a2e;
-      --card2:#0f172a;
-      --line:rgba(255,255,255,.10);
-      --txt:#e9eefc;
-      --muted:rgba(233,238,252,.70);
-      --accent:#6ea8ff;
-      --warn:#ffcc66;
-      --danger:#ff6b6b;
-      --ok:#7CFFB2;
+      --bg:#0b1220; --line:rgba(255,255,255,.10); --txt:#e9eefc; --muted:rgba(233,238,252,.70);
+      --accent:#6ea8ff; --warn:#ffcc66; --danger:#ff6b6b; --arrowBg: rgba(255,204,102,.18);
       font-family: system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR",sans-serif;
     }
     *{ box-sizing:border-box; }
     body{
-      margin:0; background: radial-gradient(1200px 700px at 30% -10%, rgba(110,168,255,.28), transparent 60%),
-                         radial-gradient(900px 600px at 90% 0%, rgba(124,255,178,.14), transparent 60%),
-                         var(--bg);
+      margin:0;
+      background: radial-gradient(1200px 700px at 30% -10%, rgba(110,168,255,.28), transparent 60%),
+                  radial-gradient(900px 600px at 90% 0%, rgba(124,255,178,.14), transparent 60%),
+                  var(--bg);
       color:var(--txt);
     }
-    .wrap{
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px 14px 24px;
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
-    }
-    .topbar{
-      display:flex; align-items:center; justify-content:space-between; gap:12px;
-      margin: 6px 0 14px;
-    }
+    .wrap{ max-width:720px; margin:0 auto; padding:16px 14px 24px; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+    .topbar{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:6px 0 14px; }
     .title{ display:flex; flex-direction:column; gap:4px; }
     .title h1{ margin:0; font-size:18px; letter-spacing:.2px; }
     .title .sub{ font-size:12px; color:var(--muted); }
-
     .chip{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
-    .chip button{
-      border:1px solid var(--line);
-      background: rgba(255,255,255,.06);
-      color: var(--txt);
-      padding:10px 12px;
-      border-radius: 14px;
-      font-size:13px;
-      cursor:pointer;
-      min-height: 40px;
-    }
-    .chip button:active{ transform: translateY(1px); }
+    .chip button{ border:1px solid var(--line); background:rgba(255,255,255,.06); color:var(--txt); padding:10px 12px; border-radius:14px; font-size:13px; cursor:pointer; min-height:40px; }
+    .chip button:active{ transform:translateY(1px); }
+    .chip .danger{ background:rgba(255,107,107,.12); border-color:rgba(255,107,107,.35); }
 
     .hero{
       background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
@@ -63,31 +36,32 @@
       border-radius: 18px;
       padding: 14px;
     }
-    .heroGrid{ display:grid; grid-template-columns: 1fr; gap: 10px; }
-
     .big{
-      background: rgba(15,23,42,.55);
-      border:1px solid var(--line);
+      background: rgba(15,23,42,.70);
+      border: 1px solid rgba(124,255,178,.20);
       border-radius: 16px;
-      padding: 14px;
-      display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+      padding: 18px 16px;
+      text-align:center;
     }
-    .big .k{ font-size:12px; color: var(--muted); }
+    .big .k{ font-size:12px; color:var(--muted); margin-bottom:6px; }
     .big .v{
-      font-size: 30px; font-weight: 800; letter-spacing:.3px;
-      line-height: 1;
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: .4px;
       font-variant-numeric: tabular-nums;
     }
-    .big .right{ text-align:right; min-width: 96px; }
-    .big .tag{
-      font-size:12px;
-      color: rgba(233,238,252,.85);
-      background: rgba(110,168,255,.14);
-      border: 1px solid rgba(110,168,255,.35);
-      padding: 6px 10px;
-      border-radius: 999px;
-      display:inline-block;
+    .meta{
+      margin-top: 10px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      color: var(--muted); font-size: 12px;
     }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 6px 10px; border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+    }
+    .pill b{ color: rgba(233,238,252,.92); font-weight: 800; }
 
     .panel{
       margin-top: 12px;
@@ -96,17 +70,15 @@
       border-radius: 18px;
       overflow:hidden;
     }
-
     .row{
       display:grid;
-      grid-template-columns: 92px 1fr 72px;
+      grid-template-columns: 92px 1fr 92px;
       gap:10px;
       align-items:center;
       padding: 12px 12px;
       border-top: 1px solid var(--line);
     }
     .row:first-child{ border-top:0; }
-
     label{ font-size:14px; color: rgba(233,238,252,.92); letter-spacing:.1px; }
     input[type="number"]{
       width:100%;
@@ -123,51 +95,51 @@
       border-color: rgba(110,168,255,.65);
       box-shadow: 0 0 0 3px rgba(110,168,255,.16);
     }
+
+    .rightCol{ display:flex; align-items:center; justify-content:flex-end; gap:8px; }
     .miniBtn{
       border:1px solid rgba(255,255,255,.14);
       background: rgba(255,255,255,.06);
       color: var(--txt);
-      padding: 12px 10px;
+      padding: 10px 10px;
       border-radius: 14px;
       font-size: 13px;
       cursor:pointer;
-      min-height: 46px;
-    }
-    .miniBtn.danger{
-      background: rgba(255,107,107,.12);
-      border-color: rgba(255,107,107,.35);
+      min-height: 44px;
+      min-width: 64px;
     }
     .miniBtn:active{ transform: translateY(1px); }
 
-    .help{
-      padding: 10px 12px 12px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
+    /* ▲▼ 스피너(두께/퍼센트만) */
+    .spin{
+      display:flex; flex-direction:column;
+      border-radius: 12px; overflow:hidden;
+      border:1px solid rgba(255,204,102,.32);
+      background: var(--arrowBg);
+      width: 44px;
+      flex: 0 0 44px;
     }
-    .help b{ color: rgba(233,238,252,.92); font-weight: 700; }
-    .help .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-    .note{ font-size: 12px; color: var(--muted); }
-    .warn{ color: rgba(255,204,102,.95); }
+    .spin button{
+      appearance:none; border:0; background: transparent;
+      color: rgba(255,204,102,.98);
+      font-weight: 900; font-size: 16px; line-height: 1;
+      padding: 9px 0; cursor:pointer;
+      width: 44px;
+    }
+    .spin button:first-child{ border-bottom: 1px solid rgba(255,204,102,.18); }
+    .spin button:active{ filter: brightness(.95); transform: translateY(1px); }
 
     .tools{
       margin-top: 12px;
-      display:grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    .toolCard{
       background: rgba(255,255,255,.04);
-      border: 1px solid var(--line);
+      border:1px solid var(--line);
       border-radius: 18px;
       padding: 12px;
     }
-    .toolTitle{
-      display:flex; align-items:center; justify-content:space-between; gap:10px;
-      margin-bottom: 10px;
-    }
-    .toolTitle .t{ font-size: 13px; color: rgba(233,238,252,.92); letter-spacing:.1px; }
-    .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+    .toolsTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .toolsTop .t{ font-size: 13px; color: rgba(233,238,252,.92); }
+    .toolsTop .note{ font-size: 12px; color: var(--muted); }
+    .seg{ margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
     .seg button{
       border:1px solid rgba(255,255,255,.14);
       background: rgba(255,255,255,.06);
@@ -183,9 +155,18 @@
       background: rgba(110,168,255,.14);
     }
 
-    @media (min-width: 680px){
-      .heroGrid{ grid-template-columns: 1fr 1fr; }
-      .big .v{ font-size: 32px; }
+    .hint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .hint .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .warn{ color: rgba(255,204,102,.95); display:none; margin-top: 8px; }
+
+    @media (min-width:680px){
+      .big .v{ font-size: 44px; }
+      .row{ grid-template-columns: 110px 1fr 110px; }
     }
   </style>
 </head>
@@ -194,101 +175,98 @@
     <div class="topbar">
       <div class="title">
         <h1>비닐 단가 계산기</h1>
-        <div class="sub">현장용 · 큰 글씨 · 소수점 표시 없음 · 퍼센트 자동 인식</div>
+        <div class="sub">최종합계만 표시 · 두께(0.001) · 퍼센트(10단위) · 수치는 직접입력</div>
       </div>
       <div class="chip">
         <button type="button" id="copyFormula">식 복사</button>
-        <button type="button" id="resetAll" class="miniBtn danger" style="min-height:40px;">전체 리셋</button>
+        <button type="button" id="resetAll" class="danger">전체 리셋</button>
       </div>
     </div>
 
     <div class="hero">
-      <div class="heroGrid">
-        <div class="big">
-          <div>
-            <div class="k">합계</div>
-            <div class="v" id="sumValue">-</div>
-          </div>
-          <div class="right">
-            <span class="tag" id="wonModeTag">원 단위: 그대로</span>
-          </div>
-        </div>
-
-        <div class="big" style="border-color: rgba(124,255,178,.20); background: rgba(15,23,42,.62);">
-          <div>
-            <div class="k">최종금액</div>
-            <div class="v" id="finalValue">-</div>
-          </div>
-          <div class="right">
-            <div class="k">원</div>
-            <div class="v" style="font-size:14px; font-weight:700; color: rgba(233,238,252,.75);" id="percentHint">퍼센트: -</div>
-          </div>
-        </div>
+      <div class="big">
+        <div class="k">최종합계</div>
+        <div class="v" id="finalValue">-</div>
       </div>
+      <div class="meta">
+        <span class="pill">원 단위: <b id="wonModeTag">그대로</b></span>
+        <span class="pill">퍼센트 적용: <b id="percentHint">-</b></span>
+      </div>
+      <div class="warn" id="warnText">⚠️ 입력값 중 0이 있어 결과가 0이 될 수 있어요.</div>
     </div>
 
     <div class="panel" id="form">
       <div class="row">
         <label for="thickness">두께</label>
-        <input id="thickness" type="number" step="any" inputmode="decimal" />
-        <button class="miniBtn" type="button" data-reset="thickness">리셋</button>
+        <input id="thickness" type="number" step="0.001" inputmode="decimal" />
+        <div class="rightCol">
+          <div class="spin">
+            <button type="button" data-adj="thickness" data-dir="+" data-step="0.001">▲</button>
+            <button type="button" data-adj="thickness" data-dir="-" data-step="0.001">▼</button>
+          </div>
+          <button class="miniBtn" type="button" data-reset="thickness">리셋</button>
+        </div>
       </div>
+
       <div class="row">
         <label for="width">폭</label>
         <input id="width" type="number" step="any" inputmode="decimal" />
-        <button class="miniBtn" type="button" data-reset="width">리셋</button>
+        <div class="rightCol">
+          <button class="miniBtn" type="button" data-reset="width">리셋</button>
+        </div>
       </div>
+
       <div class="row">
         <label for="length">길이</label>
         <input id="length" type="number" step="any" inputmode="decimal" />
-        <button class="miniBtn" type="button" data-reset="length">리셋</button>
+        <div class="rightCol">
+          <button class="miniBtn" type="button" data-reset="length">리셋</button>
+        </div>
       </div>
+
       <div class="row">
         <label for="factor">수치</label>
-        <input id="factor" type="number" step="any" inputmode="decimal" />
-        <button class="miniBtn" type="button" data-reset="factor">리셋</button>
+        <input id="factor" type="number" step="0.001" inputmode="decimal" />
+        <div class="rightCol">
+          <button class="miniBtn" type="button" data-reset="factor">리셋</button>
+        </div>
       </div>
+
       <div class="row">
         <label for="percent">퍼센트</label>
         <input id="percent" type="number" step="any" inputmode="decimal" />
-        <button class="miniBtn" type="button" data-reset="percent">리셋</button>
-      </div>
-
-      <div class="help">
-        <div>퍼센트 입력 예시: <b class="mono">0.48</b>, <b class="mono">48</b>, <b class="mono">500</b></div>
-        <div class="note">자동 변환: 48 → 0.48 / 500 → 0.500</div>
-        <div class="note warn" id="warnText" style="display:none;">⚠️ 입력값 중 0이 있어 결과가 0이 될 수 있어요.</div>
+        <div class="rightCol">
+          <div class="spin">
+            <button type="button" data-adj="percent" data-dir="+" data-step="10">▲</button>
+            <button type="button" data-adj="percent" data-dir="-" data-step="10">▼</button>
+          </div>
+          <button class="miniBtn" type="button" data-reset="percent">리셋</button>
+        </div>
       </div>
     </div>
 
     <div class="tools">
-      <div class="toolCard">
-        <div class="toolTitle">
-          <div class="t">원 단위 처리</div>
-          <div class="note" id="modeInfo">현재: 그대로</div>
-        </div>
-        <div class="seg">
-          <button type="button" id="modeNone" class="active">그대로</button>
-          <button type="button" id="modeRound">반올림</button>
-          <button type="button" id="modeFloor">절사</button>
-        </div>
+      <div class="toolsTop">
+        <div class="t">원 단위 처리 (백원단위)</div>
+        <div class="note" id="modeInfo">현재: 그대로</div>
+      </div>
+      <div class="seg">
+        <button type="button" id="modeNone" class="active">그대로</button>
+        <button type="button" id="modeRound">반올림</button>
+        <button type="button" id="modeFloor">절사</button>
+      </div>
+      <div class="hint">
+        퍼센트 입력은 <span class="mono">0.48</span>, <span class="mono">48</span>, <span class="mono">500</span> 모두 가능 (자동 변환).<br/>
+        전체 리셋은 <b>퍼센트만 공란</b>으로 만들고 나머지는 유지합니다.
       </div>
     </div>
   </div>
 
   <script>
-    const defaults = {
-      thickness: 0.08,
-      width: 180,
-      length: 160,
-      factor: 8.832,
-      percent: 0.480
-    };
-
+    const defaults = { thickness: 0.08, width: 180, length: 160, factor: "", percent: "" };
     const ids = Object.keys(defaults);
     const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 
-    const sumValue = document.getElementById("sumValue");
     const finalValue = document.getElementById("finalValue");
     const percentHint = document.getElementById("percentHint");
     const warnText = document.getElementById("warnText");
@@ -300,49 +278,43 @@
     const btnModeRound = document.getElementById("modeRound");
     const btnModeFloor = document.getElementById("modeFloor");
 
-    // 0: 그대로, 1: 반올림, 2: 절사
+    // 0: 그대로, 1: 반올림(백원), 2: 절사(백원)
     let wonMode = 0;
+    const isBlank = (v) => v === "" || v === null || v === undefined;
 
-    function parseVal(v){
+    function parseValOrNull(v){
+      if (isBlank(v)) return null;
       const n = Number(v);
-      return Number.isFinite(n) ? n : 1; // 빈칸은 1
+      return Number.isFinite(n) ? n : null;
     }
 
-    // 퍼센트 자동 변환:
-    // - 0~1 사이: 그대로
-    // - 정수 1~2자리(48): /100
-    // - 정수 3자리 이상(500): /1000  => 500 -> 0.500
-    // - 1보다 큰 소수(1.2 등): /100 (안전장치)
+    // 계산 적용 수치(기존 동일): 0.48 / 48 / 500 입력 자동 변환
     function normalizePercent(raw){
-      const n = Number(raw);
-      if(!Number.isFinite(n)) return { value: 1, shown: "-", note: "빈칸" };
-
+      const n = parseValOrNull(raw);
+      if (n === null) return { value: null, shown: "-" };
       const abs = Math.abs(n);
-      if (abs <= 1) return { value: n, shown: n.toString(), note: "그대로" };
+      if (abs <= 1) return { value: n, shown: n.toString() };
 
-      const isIntegerLike = Number.isInteger(n);
-      if (isIntegerLike) {
+      if (Number.isInteger(n)) {
         const digits = String(Math.trunc(abs)).length;
         const value = (digits <= 2) ? (n / 100) : (n / 1000);
-        return { value, shown: value.toFixed(3), note: "정수 변환" };
+        return { value, shown: value.toFixed(3) };
       }
-
-      // 소수인데 1보다 크면 /100 처리
       const value = n / 100;
-      return { value, shown: value.toFixed(3), note: "소수>1 변환" };
+      return { value, shown: value.toFixed(3) };
     }
 
-    function applyWonMode(n){
+    // 합계/최종합계 모두 백원단위 반올림/절사 적용(현재는 최종합계만 표시)
+    function applyWonModeHundreds(n){
       if(!Number.isFinite(n)) return n;
-      if(wonMode === 1) return Math.round(n);
-      if(wonMode === 2) return Math.floor(n);
+      if(wonMode === 1) return Math.round(n / 100) * 100;  // 4,883 -> 4,900
+      if(wonMode === 2) return Math.floor(n / 100) * 100;  // 4,883 -> 4,800
       return n;
     }
 
-    // 표시: 소수점 제거(정수) + 콤마
-    function formatInt(n){
+    function formatCommaInt(n){
       const i = Math.trunc(n);
-      return i.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",");
+      return i.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
 
     function setSegActive(mode){
@@ -352,33 +324,37 @@
 
       const label = mode === 0 ? "그대로" : (mode === 1 ? "반올림" : "절사");
       modeInfo.textContent = `현재: ${label}`;
-      wonModeTag.textContent = `원 단위: ${label}`;
+      wonModeTag.textContent = label;
+    }
+
+    function clearOutputs(){
+      finalValue.textContent = "-";
+      percentHint.textContent = "-";
+      warnText.style.display = "none";
     }
 
     function compute(){
-      const thickness = parseVal(el.thickness.value);
-      const width = parseVal(el.width.value);
-      const length = parseVal(el.length.value);
-      const factor = parseVal(el.factor.value);
-
+      const thickness = parseValOrNull(el.thickness.value);
+      const width = parseValOrNull(el.width.value);
+      const length = parseValOrNull(el.length.value);
+      const factor = parseValOrNull(el.factor.value);
       const p = normalizePercent(el.percent.value);
       const percent = p.value;
 
-      percentHint.textContent = `퍼센트: ${p.shown === "-" ? "-" : p.shown}`;
+      percentHint.textContent = p.shown;
 
-      const prod = thickness * width * length * factor * percent;
+      const anyBlank = [thickness, width, length, factor, percent].some(v => v === null);
+      if (anyBlank){ clearOutputs(); return null; }
 
-      const sumDisplay = applyWonMode(prod);
-      const final = prod * 10;       // 계산은 ×10 (표시는 숨김)
-      const finalDisplay = applyWonMode(final);
+      const finalRaw = (thickness * width * length * factor * percent) * 10;
+      const finalShown = applyWonModeHundreds(finalRaw);
 
-      sumValue.textContent = formatInt(sumDisplay);
-      finalValue.textContent = formatInt(finalDisplay);
+      finalValue.textContent = formatCommaInt(finalShown);
 
       const hasZero = [thickness, width, length, factor, percent].some(v => v === 0);
       warnText.style.display = hasZero ? "block" : "none";
 
-      return { thickness, width, length, factor, percent, prod, final };
+      return { thickness, width, length, factor, percent, finalRaw };
     }
 
     function setDefaults(){
@@ -388,35 +364,60 @@
       compute();
     }
 
-    // 개별 리셋
+    // 클릭 핸들링: 개별 리셋 + 스피너 조절
     document.getElementById("form").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-reset]");
-      if(!btn) return;
-      const key = btn.getAttribute("data-reset");
-      el[key].value = defaults[key];
-      compute();
+      const resetBtn = e.target.closest("button[data-reset]");
+      if(resetBtn){
+        const key = resetBtn.getAttribute("data-reset");
+        el[key].value = "";
+        compute();
+        return;
+      }
+
+      const adjBtn = e.target.closest("button[data-adj]");
+      if(adjBtn){
+        const key = adjBtn.getAttribute("data-adj");
+        const dir = adjBtn.getAttribute("data-dir"); // + or -
+        const step = Number(adjBtn.getAttribute("data-step")) || 1;
+
+        const cur = parseValOrNull(el[key].value) ?? 0;
+        const next = cur + (dir === "+" ? step : -step);
+
+        if (step === 0.001){
+          el[key].value = (Math.round(next / step) * step).toFixed(3);
+        } else {
+          el[key].value = String(Math.round(next)); // 퍼센트 10단위
+        }
+        compute();
+      }
     });
 
     // 입력 시 자동 계산
     ids.forEach(id => el[id].addEventListener("input", compute));
 
-    // 원 단위 모드
+    // 원 단위 처리
     btnModeNone.addEventListener("click", () => { wonMode = 0; setSegActive(wonMode); compute(); });
     btnModeRound.addEventListener("click", () => { wonMode = 1; setSegActive(wonMode); compute(); });
     btnModeFloor.addEventListener("click", () => { wonMode = 2; setSegActive(wonMode); compute(); });
 
-    // 전체 리셋
-    document.getElementById("resetAll").addEventListener("click", setDefaults);
+    // 전체 리셋: 퍼센트만 공란(수치/치수 유지)
+    document.getElementById("resetAll").addEventListener("click", () => {
+      el.percent.value = "";
+      compute();
+    });
 
-    // 식 복사(화면 문구에 ×10은 안 넣음)
+    // 계산식 복사(최종합계만 표시지만 값은 동일)
     document.getElementById("copyFormula").addEventListener("click", async () => {
       const r = compute();
+      if(!r){
+        alert("입력값이 공란입니다. (두께/폭/길이/수치/퍼센트를 모두 입력해야 복사됩니다.)");
+        return;
+      }
       const formula =
-        `${r.thickness} × ${r.width} × ${r.length} × ${r.factor} × ${r.percent} = ${r.prod}\\n` +
-        `최종금액 = ${r.final}`;
+        `${r.thickness} × ${r.width} × ${r.length} × ${r.factor} × ${r.percent} × 10 = ${r.finalRaw}`;
       try{
         await navigator.clipboard.writeText(formula);
-        alert("복사 완료:\\n\\n" + formula);
+        alert("복사 완료:\n\n" + formula);
       }catch{
         prompt("아래 계산식을 복사하세요:", formula);
       }
